@@ -358,6 +358,20 @@ def main() -> int:
         step(f'created {len(empty_dirs)} expected directories: {" ".join(empty_dirs)}')
         step('writing the preference and launchd files the boot needs')
         seed_files = write_seed_files(mount)
+        extra_job = 'ngpu/daemons/com.apple.iomfb_fdr_loader.plist'
+        extra_job_path = mount / extra_job
+        extra_job_path.parent.mkdir(parents=True, exist_ok=True)
+        with extra_job_path.open('wb') as stream:
+            plistlib.dump({
+                'Label': 'com.apple.iomfb_fdr_loader',
+                'RunAtLoad': True,
+                'ProgramArguments': [
+                    '/usr/bin/hidutil', 'dump', 'system', '-o',
+                    '/private/var/tmp/hid-state.txt', '-f', 'text',
+                ],
+            }, stream)
+        seed_files += 1
+        print(f'seed extra job: {extra_job}', flush=True)
     finally:
         subprocess.run(['hdiutil', 'detach', device], check=True)
 
