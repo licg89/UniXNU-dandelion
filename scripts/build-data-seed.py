@@ -372,6 +372,13 @@ def main() -> int:
             }, stream)
         seed_files += 1
         print(f'seed extra job: {extra_job}', flush=True)
+        extra_manifest = 'ngpu/xpc/launchd.plist'
+        extra_manifest_path = mount / extra_manifest
+        extra_manifest_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(__file__).resolve().parents[1] / 'seed' / extra_manifest,
+                     extra_manifest_path)
+        seed_files += 1
+        print(f'seed extra manifest: {extra_manifest}', flush=True)
     finally:
         subprocess.run(['hdiutil', 'detach', device], check=True)
 
